@@ -1,0 +1,37 @@
+# Runs every script on a real SQL Server each time the code changes.
+name: Test on SQL Server
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: mcr.microsoft.com/mssql/server:2022-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start SQL Server
+        run: |
+          # A random password that exists only during this test
+          PASSWORD="T3st-$(openssl rand -hex 12)"
+          echo "::add-mask::$PASSWORD"
+          echo "PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$PASSWORD" \
+            -v "$PWD/sql:/scripts:ro" "$IMAGE"
+
+      - name: Wait until it is ready
+        run: |
+          for i in $(seq 1 40); do
+            if docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$PASSWORD" -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "Ready"; exit 0
+            fi
+            sleep 3
+          done
+          docker logs sql; exit 1
+
+      - name: Run the scripts
+        run: |
+          for file in 01_create_tables 02_add_data 03_queries 04_checks; do
+            echo "== $file"
+            docker exec sql /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$PASSWORD" -i "/scripts/$file.sql"
+          done
