@@ -40,6 +40,5 @@ Answer out loud, without notes:
 2. Why do you need separate tables for pallets and products?
 3. What is the difference between `JOIN` and `LEFT JOIN`? Give an example from this project.
 4. How do you find pallets nobody has moved for 30 days?
-5. Did you use AI, and how? *(An honest answer: "Yes, for the first version. Then I studied every query and wrote number 13 myself.")*
 
-If you can answer all five, it's ready for your CV.
+If you can answer all four, it's ready for your CV.
