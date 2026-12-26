@@ -2,7 +2,7 @@
 
 A small database that answers everyday warehouse questions: what do we have, where is it, what is running low, and which pallets has everyone forgotten?
 
-> Learning project, built with AI assistance. All data is invented and has no connection to any employer.
+> Learning project. All data is invented and has no connection to any employer.
 
 ## What the data shows
 
